@@ -17,9 +17,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect MongoDB
-connectDB();
-
 // API Routes
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
@@ -35,15 +32,22 @@ app.get("/", (req, res) => {
     });
 });
 
-// Server Port
-const PORT = process.env.PORT || 5000;
-
 // Start Server
-const startServer = () => {
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-        console.log(`Swagger Docs: http://localhost:${PORT}/api-docs`);
-    });
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        const PORT = process.env.PORT || 5000;
+
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on port ${PORT}`);
+            console.log(`Swagger Docs: /api-docs`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
 };
 
 startServer();
+
